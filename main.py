@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-"""The Funniest One-Line Late Excuse.
+"""The Funniest One-Line Late Excuse — make.fun entry.
 
-Writes one single-sentence excuse for being late to /output/entry.txt.
-Deterministic, no network, no secrets, no dependencies.
+Writes a single-sentence excuse for being late to /output/entry.txt.
+The line is the whole entry: one concrete detail, deadpan, no punchline.
 """
 
 import os
+from pathlib import Path
 
-EXCUSE = (
-    "My elevator stopped on every floor to let in people "
-    "who pressed the button and walked away."
-)
+EXCUSE = "My elevator stopped on every floor to let in people who pressed the button and walked away."
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(EXCUSE)
+    line = EXCUSE.strip()
+    assert 1 <= len(line) <= 160, "excuse must be 1-160 chars"
+    assert line.count(".") == 1, "excuse must be a single sentence"
+    out_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.txt"
+    target.write_text(line, encoding="utf-8")
+    print(f"wrote {len(line)} chars to {target}")
 
 
 if __name__ == "__main__":
